@@ -177,6 +177,9 @@ local plugins = {
   {
     "folke/noice.nvim",
     event = "VeryLazy",
+    -- Neovide (0.17+) draws messages/cmdline itself via ext_messages/ext_cmdline,
+    -- so noice errors on every start there; only load it in terminal nvim
+    cond = function() return not vim.g.neovide end,
     dependencies = {
       "MunifTanjim/nui.nvim",
       "rcarriga/nvim-notify",

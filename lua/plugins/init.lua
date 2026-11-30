@@ -64,6 +64,7 @@ local default_plugins = {
     config = function(_, opts)
       dofile(vim.g.base46_cache .. "syntax")
       require("nvim-treesitter.configs").setup(opts)
+      require("custom.ts_compat").apply() -- master branch vs nvim 0.12, see file
     end,
   },
 
