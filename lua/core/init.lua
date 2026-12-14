@@ -108,7 +108,9 @@ autocmd("BufWritePost", {
 })
 
 -- user event that loads after UIEnter + only if file buf is there
-vim.api.nvim_create_autocmd({ "UIEnter", "BufReadPost", "BufNewFile" }, {
+-- BufWritePost: also fire when an unnamed buffer is first saved via `:w name.c`,
+-- otherwise lspconfig (lazy-loaded on FilePost) never loads and no LSP attaches
+vim.api.nvim_create_autocmd({ "UIEnter", "BufReadPost", "BufNewFile", "BufWritePost" }, {
   group = vim.api.nvim_create_augroup("NvFilePost", { clear = true }),
   callback = function(args)
     local file = vim.api.nvim_buf_get_name(args.buf)

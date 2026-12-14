@@ -172,6 +172,7 @@ local plugins = {
         top_down = false,
       }
       vim.notify = notify
+      require("custom.notify_log").wrap()
     end,
   },
   {
@@ -194,7 +195,8 @@ local plugins = {
       },
       lsp = {
         progress = {
-          enabled = true,
+          -- off: jdtls floods the corner with Validate/Publish/Update lines
+          enabled = false,
           view = "mini",
         },
         hover = { enabled = true },
@@ -210,6 +212,17 @@ local plugins = {
       routes = {
         {
           filter = { event = "msg_show", find = "written" },
+          opts = { skip = true },
+        },
+        -- nvim 0.12 sends the :w message as kind "progress" ("bidule.c" then
+        -- "... written"); the first part slipped past the filter above
+        {
+          filter = { event = "msg_show", kind = "progress" },
+          opts = { skip = true },
+        },
+        -- "1 change; before #6  1 second ago" on every u / Ctrl-r
+        {
+          filter = { event = "msg_show", kind = "undo" },
           opts = { skip = true },
         },
       },
@@ -348,6 +361,19 @@ local plugins = {
       -- better a/i text objects (functions, arguments, etc.)
       require("mini.ai").setup()
     end,
+  },
+  {
+    -- renders markdown in the buffer (headings, lists, checkboxes, tables, code
+    -- blocks); shows raw text in insert mode and on the cursor line.
+    -- markdown / markdown_inline treesitter parsers ship with nvim itself.
+    "MeanderingProgrammer/render-markdown.nvim",
+    ft = { "markdown" },
+    dependencies = { "nvim-tree/nvim-web-devicons" },
+    -- list bullets and checkboxes stay as plain "- [ ]" ASCII text (user preference)
+    opts = { checkbox = { enabled = false }, bullet = { enabled = false } },
+    keys = {
+      { "<leader>mr", "<cmd>RenderMarkdown buf_toggle<CR>", ft = "markdown", desc = "Toggle markdown render" },
+    },
   },
 }
 

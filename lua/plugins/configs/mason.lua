@@ -1,5 +1,22 @@
 local options = {
-  ensure_installed = { "lua-language-server", "clang-format", "clangd", "stylua", "prettierd", "eslint_d" }, -- not an option from mason.nvim
+  -- Every LSP comes from Mason, never from system packages (mason/bin is
+  -- prepended to PATH in core/init.lua, so these win over any system copy).
+  -- Adding a server: put it here AND in custom/configs/lspconfig.lua.
+  ensure_installed = {
+    -- language servers
+    "lua-language-server",
+    "clangd",
+    "rust-analyzer",
+    "zls",
+    "typescript-language-server",
+    "jdtls",
+    "basedpyright",
+    -- formatters / linters
+    "clang-format",
+    "stylua",
+    "prettierd",
+    "eslint_d",
+  }, -- not an option from mason.nvim
 
   PATH = "skip",
 

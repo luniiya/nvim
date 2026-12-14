@@ -142,9 +142,30 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
+-- Treesitter sees custom checkbox states like "[/]" as shortcut links and
+-- conceals their brackets, so "- [/]" showed as "- /". Drop that one conceal
+-- rule (user wants every checkbox as plain ASCII). Done on the first markdown
+-- buffer so nvim-treesitter's queries are on the runtimepath by then.
+local md_query_patched = false
+local function md_keep_shortcut_link_brackets(buf)
+  if not md_query_patched then
+    md_query_patched = true
+    local parts = {}
+    for _, f in ipairs(vim.treesitter.query.get_files("markdown_inline", "highlights")) do
+      local text = table.concat(vim.fn.readfile(f), "\n")
+      text = text:gsub("%(shortcut_link%s*%[%s*\"%[\"%s*\"%]\"%s*%]%s*@markup%.link%s*%(#set! conceal \"\"%)%)", "")
+      table.insert(parts, text)
+    end
+    vim.treesitter.query.set("markdown_inline", "highlights", table.concat(parts, "\n"))
+  end
+  -- restart the highlighter in case it already started with the old query
+  if vim.treesitter.highlighter.active[buf] then vim.treesitter.start(buf) end
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "markdown",
   callback = function(ev)
+    md_keep_shortcut_link_brackets(ev.buf)
     -- runtime ftplugin/markdown.vim sets shiftwidth=4; lists here use 2,
     -- so >> / << used to overshoot sibling items
     vim.bo[ev.buf].shiftwidth = 2
@@ -173,3 +194,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end, opts)
   end,
 })
+
+-- Notification log: every vim.notify is appended to
+-- ~/.local/state/nvim/notify.log (see custom/notify_log.lua).
+require("custom.notify_log").setup()
